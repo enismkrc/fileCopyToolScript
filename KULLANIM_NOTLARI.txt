@@ -1,0 +1,86 @@
+DOSYA KOPYALAMA - HIZLI KULLANIM NOTLARI
+=======================================
+
+1) AMAC
+-------
+copy_from_job.py, ayni klasordeki copy_job.cmd dosyasini okuyup
+SOURCE -> DEST arasinda dosya kopyalar.
+
+
+2) AYAR DOSYASI (copy_job.cmd)
+------------------------------
+Temel alanlar:
+
+set SOURCE=D:\enis-project\kopyalama_deneme\generated
+set DEST=D:\enis-project\kopyalama_deneme\application
+set ON_CONFLICT=overwrite
+set COPY=.
+
+Acilim:
+- SOURCE      : Kaynak klasor
+- DEST        : Hedef klasor
+- ON_CONFLICT : overwrite | skip | rename
+- COPY        : Kopyalanacak kurallar
+
+COPY kurali ornekleri:
+- set COPY=.                 -> Kaynaktaki tum dosyalar (recursive)
+- set COPY=src\main.c        -> Tek dosya
+- set COPY=include           -> Klasor (recursive)
+- set COPY=**\*.h            -> Tum alt klasorlerde .h dosyalari
+
+
+3) KOPYALANMAYACAK DOSYALAR (SKIP)
+----------------------------------
+Tek tek dosya:
+set SKIP=dontCopy.c
+set SKIP=dontCopy.h
+
+Klasorlu yol:
+set SKIP=src\dontCopy.c
+
+Tum alt klasorlerde ayni isim:
+set SKIP=**\dontCopy.c
+set SKIP=**\dontCopy.h
+
+
+4) TEST (KOPYALAMA YAPMADAN)
+----------------------------
+PowerShell:
+python .\copy_from_job.py --dry-run --verbose
+
+Beklenen log:
+- [ATLANDI-RULE] ...      -> SKIP ile atlananlar
+- [KOPYA] ...             -> Kopyalanacak dosyalar
+- Bitti. Kopyalandi: X, Atlandi: Y, Hata: Z
+
+
+5) GERCEK KOPYALAMA
+-------------------
+PowerShell:
+python .\copy_from_job.py --verbose
+
+
+6) EXE ILE KULLANIM
+-------------------
+PyInstaller ile exe olustur:
+pyinstaller --onefile copy_from_job.py
+
+Olusan dosya:
+dist\copy_from_job.exe
+
+Not:
+- copy_from_job.exe ile copy_job.cmd AYNI klasorde olmali.
+- Exe'ye cift tiklayinca copy_job.cmd otomatik okunur.
+
+
+7) SIK SORUNLAR
+---------------
+- "Job dosyasi bulunamadi":
+  copy_job.cmd dosyasini exe/script ile ayni klasore koy.
+
+- "SOURCE gecersiz":
+  SOURCE yolunun var oldugunu kontrol et.
+
+- Bekledigim dosya kopyalanmiyor:
+  once --dry-run --verbose ile logu kontrol et,
+  COPY ve SKIP kurallarini duzelt.
