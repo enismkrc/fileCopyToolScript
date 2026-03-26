@@ -1,0 +1,41 @@
+[User]
+  |
+  | (1) opens Import page /import
+  v
+ImportTool.vue
+  |
+  v
+StepUploadViewer.vue
+  |
+  |-- onFileChange(.step)
+  |     |
+  |     |-- read file bytes
+  |     |-- occt-import-js (WASM)
+  |     |-- ReadStepFile(bytes, params)
+  |     |-- result = { success, meshes[] }
+  |     |-- renderImported(result)  (preview)
+  |     '-- downloadJson() -> saves JSON
+  |
+  v
+Converted JSON model (meshes[], each mesh has name + geometry)
+  |
+  | (2) HMS uses this JSON via modelUrl
+  v
+HmsEntry.vue  (Country->City->Fleet->Aircraft)
+  |
+  |-- select aircraft -> router push /view/:aircraftId
+  v
+HmsViewerPage.vue
+  |
+  |-- finds aircraft record (today mock, later DB)
+  |-- passes props:
+  |     modelUrl, faultyPart, faultType, detailModel...
+  v
+HmsViewer.vue
+  |
+  |-- fetch(modelUrl) -> JSON -> renderImported()
+  |-- assigns mesh.userData.partName = mesh.name
+  |-- faultyPartName = props.faultyPart
+  |-- applyPartStyle(): if partName matches -> RED highlight
+  v
+[Fault shown on 3D model]
